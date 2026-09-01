@@ -175,11 +175,7 @@ jQuery(document).ready(function ($) {
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smooth: true,
     });
-    function raf(time) {
-        lenis.raf(time);
-        requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
+    window.lenis = lenis;
 
     // тексти анімація
     // --------------------------- Анімація текстів (букви вилазять знизу вверх) ---------------------------
@@ -774,36 +770,42 @@ jQuery(document).ready(function ($) {
     // ------------------------- REVEAL-UP --------------------------------
     // Універсальна анімація: додай клас .reveal-up на елемент
     // Опційно: data-delay="150" для ручної затримки
-    (function initRevealUp() {
-        const items = document.querySelectorAll('.reveal-up');
+    let revealUpObserver = null;
+    let revealUpStaggerIndex = 0;
+
+    function initRevealUpElements(root) {
+        const scope = root && root.querySelectorAll ? root : document;
+        const items = scope.querySelectorAll('.reveal-up:not([data-reveal-init])');
 
         if (!items.length) {
             return;
         }
 
-        const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) {
-                    return;
-                }
+        if (!revealUpObserver) {
+            revealUpObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) {
+                        return;
+                    }
 
-                const el = entry.target;
-                const delay = parseInt(el.dataset.delay, 10) || 0;
+                    const el = entry.target;
+                    const delay = parseInt(el.dataset.delay, 10) || 0;
 
-                setTimeout(() => {
-                    el.classList.add('is-inview');
-                    el.classList.remove('is-reveal-ready');
-                }, delay);
+                    setTimeout(() => {
+                        el.classList.add('is-inview');
+                        el.classList.remove('is-reveal-ready');
+                    }, delay);
 
-                obs.unobserve(el);
-            });
-        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-
-        let staggerIndex = 0;
+                    obs.unobserve(el);
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        }
 
         items.forEach((el) => {
+            el.dataset.revealInit = '1';
+
             const rect = el.getBoundingClientRect();
-            // Вже у видимій зоні при завантаженні — без анімації, щоб не блимало
+            // Вже у видимій зоні — без анімації, щоб не блимало
             const alreadyVisible = rect.top < window.innerHeight * 0.92 && rect.bottom > 40;
 
             if (alreadyVisible) {
@@ -812,12 +814,60 @@ jQuery(document).ready(function ($) {
             }
 
             if (!el.dataset.delay) {
-                el.dataset.delay = String((staggerIndex % 2) * 120);
+                el.dataset.delay = String((revealUpStaggerIndex % 2) * 120);
             }
 
-            staggerIndex += 1;
+            revealUpStaggerIndex += 1;
             el.classList.add('is-reveal-ready');
-            observer.observe(el);
+            revealUpObserver.observe(el);
+        });
+    }
+
+    // Після AJAX / динамічного DOM — оновити Lenis, ScrollTrigger і reveal-up
+    function refreshPageScroll(root) {
+        requestAnimationFrame(() => {
+            if (lenis && typeof lenis.resize === 'function') {
+                lenis.resize();
+            }
+
+            if (typeof ScrollTrigger !== 'undefined') {
+                ScrollTrigger.refresh();
+            }
+
+            initRevealUpElements(root || document);
+        });
+    }
+
+    window.tempRefreshAfterContentLoad = refreshPageScroll;
+
+    initRevealUpElements(document);
+
+    // Авто-оновлення після підвантаження блоків (блог «Більше» тощо)
+    (function observeDynamicContent() {
+        const containers = document.querySelectorAll('.blog__content .row, [data-ajax-scroll-refresh]');
+
+        if (!containers.length) {
+            return;
+        }
+
+        let refreshTimer;
+
+        const observer = new MutationObserver((mutations) => {
+            const hasNewNodes = mutations.some((mutation) => mutation.addedNodes.length);
+
+            if (!hasNewNodes) {
+                return;
+            }
+
+            clearTimeout(refreshTimer);
+            refreshTimer = setTimeout(() => {
+                const container = mutations[0].target;
+                refreshPageScroll(container);
+            }, 50);
+        });
+
+        containers.forEach((container) => {
+            observer.observe(container, { childList: true });
         });
     })();
 
