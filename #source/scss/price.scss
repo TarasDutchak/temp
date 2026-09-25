@@ -1,0 +1,119 @@
+.intro-price {
+    padding: 90px 0;
+
+    .hero__mainpic {
+        height: 260px;
+        border-radius: 8px;
+    }
+}
+
+.intro-price__wrapper {
+    max-width: 860px;
+
+    h3 {
+        color: $neutral900;
+        margin-bottom: 60px;
+    }
+
+}
+
+.intro-price__description {
+    p {
+        margin-bottom: 10px;
+    }
+}
+
+.consult__black {
+    background-color: $neutral900;
+
+    .contact-link {
+        color: #F3F1F0;
+    }
+}
+
+.price__white {
+    background: #fff;
+}
+
+.faqboxes {
+    padding: 0;
+}
+
+.faqbox {
+    padding: 90px 0;
+    background: #F3F1F0;
+
+    &__white {
+        background: #fff;
+    }
+
+    h3 {
+        color: $neutral900;
+        margin-bottom: 60px;
+    }
+
+    p,
+    ul {
+        color: $neutral70;
+        margin-bottom: 5px;
+    }
+
+    ul {
+        margin-top: 0;
+        padding-left: 30px;
+    }
+}
+
+.faqbox__content p b {
+    font-weight: 500;
+}
+
+.faqbox__img {
+    width: 100%;
+    border-radius: 20px;
+}
+
+@media(max-width:1399.8px) {
+    .intro-price {
+        padding: 60px 0;
+    }
+
+    .faqbox h3 {
+        margin-bottom: 30px;
+    }
+}
+
+@media(max-width:1199.8px) {
+    .intro-price .hero__mainpic {
+        height: 200px;
+    }
+
+    .intro-price__wrapper h3 {
+        margin-bottom: 40px;
+    }
+}
+
+@media(max-width:991.8px) {
+    .faqbox {
+        padding: 70px 0;
+    }
+}
+
+@media(max-width:575.8px) {
+    .intro-price {
+        padding: 20px 0 60px;
+    }
+
+    .intro-price__wrapper h3 {
+        margin-bottom: 20px;
+    }
+
+    .faqbox h3 {
+        font-size: 28px;
+        margin-bottom: 20px;
+    }
+
+    .faqbox {
+        padding: 50px 0;
+    }
+}
