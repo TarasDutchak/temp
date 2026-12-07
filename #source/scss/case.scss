@@ -209,6 +209,13 @@
         top: 50%;
         transform: translate(-50%, -50%);
     }
+
+    &:hover {
+        background: $accent80;
+    }
+}
+.swiper-button-next.orange, .swiper-button-prev.orange {
+    transition: 0.3s;
 }
 
 .swiper-button-next.orange {

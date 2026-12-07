@@ -235,7 +235,7 @@ a.gridbox::after {
     top: 0;
     width: 50%;
     height: 100%;
-    background: #CA3D01;
+    background: #FC4C01;
     /* помаранчевий */
     transition: transform 0.5s ease;
     z-index: 0;
@@ -521,7 +521,7 @@ a.gridbox {
 
         .highlighted {
             font-size: 40px;
-            color: #CA3D01;
+            color: #FC4C01;
 
             &>* {
                 line-height: 100%;
